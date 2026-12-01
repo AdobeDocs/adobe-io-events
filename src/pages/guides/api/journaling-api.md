@@ -357,9 +357,9 @@ Link: </events/organizations/23294/integrations/54108/f89067f2-0d50-4bb2-bf78-20
 }
 ```
 
-### Starting from a specific point in time with the `seek` parameter
+### Starting from a approximate point in time with the `seek` parameter
 
-The Journaling API supports a `seek` query parameter, which allows you to start fetching events from a specific point in time, rather than from the oldest or most recent event. This is especially useful when you want to inspect or extract events from a particular time window.
+The Journaling API supports a `seek` query parameter, which allows you to start fetching events near a requested time, rather than from the oldest or most recent event.
 
 The `seek` parameter accepts values in [ISO 8601 duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations), such as:
 
@@ -367,7 +367,7 @@ The `seek` parameter accepts values in [ISO 8601 duration format](https://en.wik
 * `-P1D` (1 day ago)
 * `-P5DT2H` (5 days and 2 hours ago)
 
-For example, to fetch events starting from 2 hours ago:
+For example, to start reading near 2 hours ago:
 
 ```bash
 curl -X GET \
@@ -376,11 +376,16 @@ curl -X GET \
   -H "Authorization: Bearer $USER_TOKEN" \
   -H "x-api-key: $API_KEY"
 ```
+**Time precision:**
+
+`seek` provides an approximate starting point, not an exact time filter. Returned events may be older than the requested time, and there is no fixed maximum for this difference.
+If you need events only from a specific time onward, filter the returned events by their timestamps.
 
 **Note:**
 
 * Use the `seek` parameter to seek to a particular point in time in the journal. For subsequent requests, use the `since` parameter as provided in the `next` link from the API response to actually traverse the journal from that point.
 * `seek` and `since` parameters cannot be used together in the same request.
+* Repeated requests with `seek` can return overlapping events. No fixed seek duration and polling interval guarantees duplicate-free consumption.
 
 ### Consuming the most recent events
 
